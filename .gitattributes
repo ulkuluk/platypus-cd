@@ -1,0 +1,3 @@
+# Golden files and generated artifacts must be byte-identical across platforms.
+golden/** text eol=lf
+schemas/** text eol=lf

@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "platypus-cd"
+description = "Platypus: generate consistent delivery artifacts (GitLab CI, Helm values, Argo CD Application) from a service spec and an infra profile."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dynamic = ["version"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: OS Independent",
+]
+# Version ranges are kept here; exact versions live in constraints.txt (K-T1).
+# Jinja2 and ruamel.yaml affect output bytes, so they are narrowed to the
+# installed minor release (K-T14).
+dependencies = [
+    "pydantic>=2.7,<3",
+    "jsonschema>=4.18,<5",
+    "jinja2>=3.1.6,<3.2",
+    "ruamel.yaml>=0.18.17,<0.19",
+    "typer>=0.12,<1",
+    "yamllint>=1.38,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<10",
+    "hypothesis>=6.100,<7",
+    "coverage>=7.4,<8",
+    "ruff>=0.5,<1",
+]
+
+[project.scripts]
+platypus = "platypus_cd.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "platypus_cd.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["platypus_cd*"]
+
+[tool.ruff]
+target-version = "py312"
+src = ["src", "tests"]
+include = ["src/**/*.py", "tests/**/*.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers"]
+markers = [
+    "external_tools: test needs helm and/or kubeconform on PATH; fails (not skipped) when missing",
+]
+
+[tool.coverage.run]
+branch = false
+# Line coverage only for the engine modules (Requirement 22.1, 22.2).
+# coverage.py glob "*" also matches "/", so these patterns cover nested files.
+include = [
+    "src/platypus_cd/core/*",
+    "src/platypus_cd/adapters/gitlab_ci/*",
+    "src/platypus_cd/adapters/helm/*",
+    "src/platypus_cd/adapters/argocd/*",
+]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+include = [
+    "src/platypus_cd/core/*",
+    "src/platypus_cd/adapters/gitlab_ci/*",
+    "src/platypus_cd/adapters/helm/*",
+    "src/platypus_cd/adapters/argocd/*",
+]
