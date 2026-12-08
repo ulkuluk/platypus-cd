@@ -47,6 +47,8 @@ INVALID = [
         (".5", "500m"),
         ("1e-3", "1m"),
         ("1e+3", "1k"),
+        ("1Ei", str(1024**6)),
+        ("0.5Ei", str(1024**6 // 2)),
     ],
 )
 def test_equal_magnitudes(left, right):

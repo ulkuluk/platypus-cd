@@ -5,6 +5,8 @@ blocked. ``socket.socket.connect``, ``socket.socket.connect_ex``, and
 ``socket.create_connection`` raise ``NetworkAccessBlockedError`` for AF_INET
 and AF_INET6 sockets, including loopback. Other families such as AF_UNIX are
 left alone.
+
+Hypothesis: the ``ci`` profile is registered and loaded here for every run.
 """
 
 from __future__ import annotations
@@ -13,6 +15,13 @@ import socket
 from collections.abc import Iterator
 
 import pytest
+from hypothesis import settings
+
+# Hypothesis profile ``ci`` (design engine-cli, K-T5): at least 100 examples,
+# derandomized so CI runs repeat exactly, no per-example deadline. Loaded for
+# every run, local and CI alike.
+settings.register_profile("ci", max_examples=100, derandomize=True, deadline=None)
+settings.load_profile("ci")
 
 _BLOCKED_FAMILIES = frozenset({socket.AF_INET, socket.AF_INET6})
 

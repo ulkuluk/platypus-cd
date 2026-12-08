@@ -87,72 +87,72 @@ Aturan kerja untuk semua tugas:
     - Test yang harus lolos: instalasi ulang di langkah 5 berhasil; `python -m pip check` tidak melaporkan masalah; setiap baris `constraints.txt` berbentuk `nama==versi` (diperiksa otomatis di tugas 10.7).
     - _Requirements: 1.1, 1.6_
 
-  - [-] 1.8 Checkpoint kerangka repo
+  - [x] 1.8 Checkpoint kerangka repo
     - Jalankan `make lint` dan `make test`; keduanya harus keluar 0. Pastikan `coverage report` berjalan, mencantumkan berkas dari keempat modul yang diukur, dan tidak mencantumkan `platypus_cd/cli`.
     - Commit dengan `git add` per berkas (bukan `git add -A`), lalu periksa bahwa `.venv/` tidak ikut. Tanyakan kepada pengguna bila ada pertanyaan.
 
-- [ ] 2. Issue, Artifact, dan model spec dan profile
-  - [ ] 2.1 Implementasikan `core/issues.py`
+- [x] 2. Issue, Artifact, dan model spec dan profile
+  - [x] 2.1 Implementasikan `core/issues.py`
     - Tujuan: satu struktur Issue untuk semua komponen.
     - Isi: `Level` (`error`, `warning`), `Issue` (frozen, `level`, `path`, `message`), `format_path(prefix, parts)` dengan `.key` dan `[i]` basis 0 serta escape karakter tak tercetak di key, kunci urut `(kelompok, path_natural, level, message)` dengan perbandingan indeks sebagai angka, dan fungsi penghapus duplikat lalu pengurut.
     - Berkas: `src/platypus_cd/core/issues.py`, `tests/unit/core/test_issues.py`.
     - Test yang harus lolos: unit test untuk `format_path` (`spec.secrets[0]`, `spec.env.LOG_LEVEL`, key berisi karakter kontrol), urutan `[2]` sebelum `[10]`, urutan kelompok `profile`, Environment, `spec`, Adapter, Validator_Output, serta penghapusan duplikat.
     - _Requirements: 5.1, 5.2, 5.4, 5.7_
 
-  - [ ] 2.2 Implementasikan `core/artifacts.py`
+  - [x] 2.2 Implementasikan `core/artifacts.py`
     - Tujuan: Artefak membawa tepat satu repo tujuan.
     - Isi: `Repo` (`app-repo`, `gitops-repo`) dan `Artifact` (frozen, `repo`, `path`, `content`, `adapter`). Konstruktor menolak path absolut, path dengan segmen `..`, dan isi yang tidak diakhiri tepat satu `\n` atau memuat `\r`.
     - Berkas: `src/platypus_cd/core/artifacts.py`, `tests/unit/core/test_artifacts.py`.
     - Test yang harus lolos: unit test untuk nilai `Repo` yang sama dengan nama subfolder `expected/`, serta penolakan path dan isi yang tidak sah.
     - _Requirements: 8.6, 8.9, 9.6_
 
-  - [ ] 2.3 Implementasikan `core/quantity.py`
+  - [x] 2.3 Implementasikan `core/quantity.py`
     - Tujuan: quantity Kubernetes diperiksa dengan pola dan dibandingkan berdasarkan besaran.
     - Isi: konstanta pola quantity tanpa tanda (angka desimal, lalu satu sufiks `Ki Mi Gi Ti Pi Ei`, `n u m k M G T P E`, atau eksponen `e<n>`), yang dipakai model spec dan profile, serta `parse_quantity(s) -> Decimal` (K-16).
     - Berkas: `src/platypus_cd/core/quantity.py`, `tests/unit/core/test_quantity.py`.
     - Test yang harus lolos: unit test `500m == 0.5`, `1Ki == 1024`, `1e3 == 1k`, nol sah, nilai bertanda dan sufiks tidak dikenal ditolak pola.
     - _Requirements: 2.9, 3.4_
 
-  - [ ] 2.4 Implementasikan model `ServiceSpec` di `core/spec.py`
+  - [x] 2.4 Implementasikan model `ServiceSpec` di `core/spec.py`
     - Tujuan: aturan per field spec dinyatakan satu kali di model Pydantic.
     - Isi: model dan sub-model dengan `ConfigDict(strict=True, extra="forbid")`, alias `cpuTarget` dan `deployBranch`, pola dan batas sesuai tabel ServiceSpec di design (K-13, K-15, K-16), default statis, default dinamis (`replicas.max`, `resources.*`, `ingress.host`) disimpan `None`, `overrides.helm` dan `overrides.argocd` berupa object bebas dengan key string, `propertyNames` untuk key `env` lewat `json_schema_extra`, dan `to_data(spec)` = `model_dump(by_alias=True, exclude_none=True)`.
     - Berkas: `src/platypus_cd/core/spec.py`, `tests/unit/core/test_spec_model.py`.
     - Test yang harus lolos: unit test menerima contoh spec 4.9; menolak tiap contoh pelanggaran Requirement 2 (nama, deskripsi 201 karakter, repository dengan skema atau tag, port, replica, cpuTarget, quantity, key `env`, 51 entri `env`, elemen `secrets`, host, path, field tidak dikenal termasuk `overrides.other`, tipe salah tanpa konversi, `null` eksplisit); default statis Requirement 2.18 diterapkan.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.12, 2.13, 2.14, 2.15, 2.16, 2.18, 2.19, 2.20, 20.1_
 
-  - [ ] 2.5 Implementasikan model `Profile` di `core/profile.py`
+  - [x] 2.5 Implementasikan model `Profile` di `core/profile.py`
     - Tujuan: semua nilai infra berasal dari Profile yang ketat.
     - Isi: `Profile`, `Environment`, dan `SelectedEnvironment` (`index`, `env`) dengan aturan tabel Profile di design: `git.host_url` tanpa path dan `/` akhir, `gitops.repo` tanpa `.git`, `chart_path`, `values_path`, dan `app_path` relatif tanpa segmen kosong, `.`, dan `..` (K-31, Bagian 7 poin 5), `secrets.kind` opsional dengan nilai `openbao` atau `vault`, `secrets.addr` dan `secrets.mount` opsional, `defaults.resources` memakai pola quantity, `environments` minimal satu entri, `Environment.name` label DNS-1123 panjang 1-22 (K-21), `secret_path_pattern` opsional, dan string wajib tidak kosong (K-22).
     - Berkas: `src/platypus_cd/core/profile.py`, `tests/unit/core/test_profile_model.py`.
     - Test yang harus lolos: unit test menerima contoh profile 4.9; menolak field tidak dikenal (`git.token`), tipe salah (`enforce_domain_suffix: 'false'`), `secrets.kind` lain, path dengan `//`, `.`, atau `..`, dan string kosong.
     - _Requirements: 6.1, 6.2, 6.4, 6.11, 6.13, 6.15, 6.16_
 
-  - [ ] 2.6 Implementasikan `core/contract.py`
+  - [x] 2.6 Implementasikan `core/contract.py`
     - Tujuan: Kontrak_Adapter tunggal dan ber-versi.
     - Isi: `CONTRACT_VERSION = "1"`, `SUPPORTED_CONTRACT_VERSIONS = {"1"}`, `Adapter` (Protocol dengan `name`, `contract_version`, `validate`, `render`, `apply` yang menerima `SelectedEnvironment` sebagai parameter ketiga), `ApplyContext`, dan `Result(changed: bool)` (K-5, K-23, K-25).
     - Berkas: `src/platypus_cd/core/contract.py`, `tests/unit/core/test_contract.py`.
     - Test yang harus lolos: unit test bahwa kelas palsu di luar `platypus_cd.core` yang memenuhi Protocol diterima pemeriksa tipe runtime.
     - _Requirements: 8.3, 8.8, 8.9, 8.10_
 
-  - [ ] 2.7 Checkpoint Issue, Artifact, dan model
+  - [x] 2.7 Checkpoint Issue, Artifact, dan model
     - Jalankan `make lint` dan `make test`; keduanya harus keluar 0. Commit berkas kelompok ini. Tanyakan kepada pengguna bila ada pertanyaan.
 
 - [ ] 3. Skema_Spec dan Validator_Spec
-  - [ ] 3.1 Implementasikan katalog pesan `core/messages.py`
+  - [x] 3.1 Implementasikan katalog pesan `core/messages.py`
     - Tujuan: pesan Issue berbahasa Inggris disusun dari kode aturan dan parameter, tanpa menyalin nilai input (K-18).
     - Isi: satu entri per kode aturan (tipe, wajib, tidak dikenal, enum, pola, panjang, rentang, jumlah entri, aturan lintas-field, Environment tidak ada, peringatan `latest`, key overrides terlarang, Adapter gagal, versi kontrak tidak didukung, path Artefak ganda, Template gagal) dan fungsi pembentuk pesan.
     - Berkas: `src/platypus_cd/core/messages.py`, `tests/unit/core/test_messages.py`.
     - Test yang harus lolos: unit test bahwa setiap kode menghasilkan pesan tidak kosong, pesan `port` menyebut rentang 1 sampai 65535, pesan `latest` menyebut `latest`, dan fungsi pembentuk tidak menerima nilai input sebagai parameter.
     - _Requirements: 5.5, 5.8, 20.4_
 
-  - [ ] 3.2 Implementasikan `core/schema.py`
+  - [x] 3.2 Implementasikan `core/schema.py`
     - Tujuan: Skema_Spec dihasilkan di memori dari model.
     - Isi: `spec_json_schema()` dengan generator kustom yang menambahkan `$schema` draft 2020-12 dan `$id` konstanta serta tidak menulis `default: null` untuk default dinamis (K-12, K-28); `spec_json_schema_bytes()` dengan `json.dumps(..., indent=2, sort_keys=True, ensure_ascii=False) + "\n"` dalam UTF-8; validator `Draft202012Validator` ter-cache.
     - Berkas: `src/platypus_cd/core/schema.py`, `tests/unit/core/test_schema.py`.
     - Test yang harus lolos: unit test bahwa skema valid terhadap meta-schema draft 2020-12; `additionalProperties: false` ada di root, `image`, `replicas`, `resources`, `resources.requests`, `resources.limits`, `ingress`, `probes`, `ci`, `ci.test`, dan `overrides`; `overrides.helm` dan `overrides.argocd` menerima key bersarang apa pun; tidak ada default `resources`; dua kali generate menghasilkan bytes yang sama.
     - _Requirements: 7.1, 7.6, 7.7, 7.9_
 
-  - [ ] 3.3 Implementasikan `cli/write_schema.py`, commit `schemas/service-v1.json`, dan siapkan pencatat laporan sesi
+  - [x] 3.3 Implementasikan `cli/write_schema.py`, commit `schemas/service-v1.json`, dan siapkan pencatat laporan sesi
     - Tujuan: target `make schema` menulis Skema_Spec, dan selisih berkas yang di-commit menggagalkan test.
     - `cli/write_schema.py` menulis bytes dari `core.spec_json_schema_bytes()` dengan `write_bytes`, tanpa redirect shell.
     - Jalankan `make schema` untuk membuat `schemas/service-v1.json`.
@@ -162,49 +162,49 @@ Aturan kerja untuk semua tugas:
     - Test yang harus lolos: `test_schema_file.py` lolos; mengubah satu byte berkas membuat test gagal dengan pesan yang menyebut `schemas/service-v1.json`.
     - _Requirements: 1.14, 7.1, 7.2, 22.7_
 
-  - [ ] 3.4 Buat `core/resolve.py` dengan fungsi pola
+  - [x] 3.4 Buat `core/resolve.py` dengan fungsi pola
     - Tujuan: Validator_Spec butuh pemeriksaan Placeholder_Pola dan hasil `namespace_pattern`. Fungsi resolve lain ditambahkan di tugas 4.1.
     - Isi: `substitute(pattern, service, env)` dan `unknown_placeholders(pattern)`.
     - Berkas: `src/platypus_cd/core/resolve.py`, `tests/unit/core/test_resolve.py`.
     - Test yang harus lolos: unit test `helm-values/{service}/{env}.yaml` menjadi `helm-values/payment-api/staging.yaml`, `{service}-{env}` menjadi `payment-api-staging`, dan `{team}` terdeteksi sebagai penanda tidak dikenal.
     - _Requirements: 6.6, 6.14_
 
-  - [ ] 3.5 Implementasikan tahap 1 dan 2 Validator_Spec (Profile dan Environment)
+  - [x] 3.5 Implementasikan tahap 1 dan 2 Validator_Spec (Profile dan Environment)
     - Tujuan: Issue Profile berawalan `profile.` dan pemilihan Environment.
     - Isi di `core/spec_validation.py`: validasi model `Profile`, pemetaan error Pydantic dari `loc` dan `type` ke Issue lewat `messages.py` (teks error Pydantic tidak pernah dipakai), Placeholder_Pola yang tidak dikenal per field, nama Environment unik, lalu pencarian Environment dengan satu Issue di `profile.environments` yang pesannya memuat nama yang diminta dan semua nama yang ada.
     - Berkas: `src/platypus_cd/core/spec_validation.py`, `tests/unit/core/test_validation_profile.py`.
     - Test yang harus lolos: unit test path `profile.git.token`, `profile.registry.host` (field hilang), `profile.secrets.kind`, `profile.environments[0].namespace_pattern`; Environment tidak ada menghasilkan satu Issue dengan semua nama.
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.11, 6.12, 6.13, 6.14, 6.15, 6.16_
 
-  - [ ] 3.6 Implementasikan tahap 3 Validator_Spec (struktural)
+  - [x] 3.6 Implementasikan tahap 3 Validator_Spec (struktural)
     - Tujuan: hasil jsonschema dan Pydantic digabung menjadi satu Issue per path.
     - Isi: `iter_errors` dari validator Skema_Spec, validasi model `ServiceSpec`, normalisasi ke `(path, kode_aturan)`, prioritas tipe, lalu wajib atau tidak dikenal, lalu enum, pola, dan panjang atau rentang (K-14), pemetaan khusus `required`, `additionalProperties`, dan `propertyNames`. Pesan hanya dari `messages.py`; teks jsonschema dan Pydantic tidak pernah dipakai.
     - Berkas: `src/platypus_cd/core/spec_validation.py`, `tests/unit/core/test_validation_structural.py`.
     - Test yang harus lolos: unit test satu Issue per path walau jsonschema dan Pydantic sama-sama melapor; path `spec.replicas.maximum`, `spec.env.log_level`, `spec.secrets[0]`, `spec.image.repository` saat `image` tidak ada; `secrets` berupa map menghasilkan Issue di `spec.secrets` tanpa nilai apa pun di pesan.
     - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.12, 2.13, 2.14, 2.15, 2.19, 2.20, 5.3, 7.3, 7.8, 20.2, 20.3, 20.4_
 
-  - [ ] 3.7 Implementasikan tahap 4 Validator_Spec (peringatan `latest`)
+  - [x] 3.7 Implementasikan tahap 4 Validator_Spec (peringatan `latest`)
     - Tujuan: tag `latest` lolos dengan peringatan.
     - Isi: satu Issue `warning` di `spec.image.tag` bila tag tidak diisi atau sama persis dengan `latest`, selama `image` berupa mapping dan `tag` berupa string atau tidak diisi, walau ada Issue `error` lain (K-20).
     - Berkas: `src/platypus_cd/core/spec_validation.py`, `tests/unit/core/test_validation_warnings.py`.
     - Test yang harus lolos: unit test untuk tag tidak diisi, `latest`, `Latest` (tanpa warning), dan tag lain.
     - _Requirements: 4.1, 4.2, 4.3, 4.4_
 
-  - [ ] 3.8 Implementasikan tahap 5 Validator_Spec (lintas-field)
+  - [x] 3.8 Implementasikan tahap 5 Validator_Spec (lintas-field)
     - Tujuan: kombinasi field yang tidak masuk akal ditolak sebelum render.
     - Isi: `replicas.max` dinamis sama dengan `min`; `max >= min`; `limits >= requests` per field setelah default per field dari `Profile.defaults.resources` dengan path `spec.resources.limits.<field>` dan pesan yang menyebut asal Profile (K-17); nama ganda `secrets` di `spec.secrets` satu kali; bentrok `secrets` dengan `env` di `spec.secrets[i]`; `ingress.host` wajib saat `enabled`; akhiran `domain_suffix` pada batas label selama host diisi (K-19); key level atas terlarang di overrides; hasil `namespace_pattern` harus label DNS-1123 paling panjang 63. Aturan dilewati bila field terkait sudah gagal di tahap 3 atau bila tahap 1 dan 2 gagal untuk aturan yang butuh Profile.
     - Berkas: `src/platypus_cd/core/spec_validation.py`, `tests/unit/core/test_validation_cross_field.py`.
     - Test yang harus lolos: unit test tiap aturan Requirement 3, termasuk `pay.example.com` dan `example.com` diterima serta `badexample.com` ditolak, `500m` sama dengan `0.5`, dan nama ganda tiga kali menghasilkan satu Issue.
     - _Requirements: 2.18, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11, 3.12, 3.13_
 
-  - [ ] 3.9 Implementasikan `engine.check` dan API publik Core
+  - [x] 3.9 Implementasikan `engine.check` dan API publik Core
     - Tujuan: satu titik masuk untuk validasi yang juga menjalankan `validate` setiap Adapter.
     - Isi di `core/engine.py`: `CheckResult`, `check(spec_data, profile_data, environment, adapters)` yang menjalankan lima tahap Validator_Spec, lalu `validate` setiap Adapter bila tidak ada Issue `error`; Adapter dengan `contract_version` di luar `SUPPORTED_CONTRACT_VERSIONS` menghasilkan Issue `adapter.<name>` tanpa dipanggil; exception dari `validate` menjadi satu Issue `adapter.<name>` yang menyebut name, operasi `validate`, dan nama kelas exception, tanpa teks exception; Issue diurutkan dengan kunci dari tugas 2.1. `core/__init__.py` mengekspor `check`, `evaluate` (dibuat di tugas 5.1), dan `spec_json_schema`.
     - Berkas: `src/platypus_cd/core/engine.py`, `src/platypus_cd/core/__init__.py`, `tests/unit/core/test_engine_check.py`.
     - Test yang harus lolos: unit test dengan Adapter palsu: versi kontrak `"2"` ditolak, exception di `validate` tidak diteruskan, contoh 4.9 tanpa Issue `error`, input tanpa pelanggaran dan tag eksplisit menghasilkan daftar kosong.
     - _Requirements: 5.3, 5.6, 5.7, 8.1, 8.5, 8.7_
 
-  - [ ] 3.10 Tulis generator Hypothesis dan profil `ci`
+  - [x] 3.10 Tulis generator Hypothesis dan profil `ci`
     - Tujuan: generator bersama untuk semua property test.
     - `tests/strategies.py`: `valid_inputs()`, `spec_mutations()`, `profile_mutations()` (setiap mutasi melanggar tepat satu aturan dan mencatat path yang diharapkan), `tricky_str()`, dan `canary()` sesuai bagian Generator utama di design.
     - `tests/conftest.py`: profil Hypothesis `ci` dengan `max_examples` minimal 100, `derandomize=True`, `deadline=None`, dimuat secara bawaan.
@@ -212,67 +212,67 @@ Aturan kerja untuk semua tugas:
     - Test yang harus lolos: unit test bahwa contoh dari `valid_inputs()` lolos model `ServiceSpec` dan `Profile`, dan setiap mutasi menghasilkan path yang tercatat.
     - _Requirements: 5.3, 20.6_
 
-  - [ ]* 3.11 Tulis property test untuk input valid
+  - [x]* 3.11 Tulis property test untuk input valid
     - **Property 1: Input valid tidak menghasilkan error**
     - **Validates: Requirements 2.1, 4.4, 5.6, 6.1, 6.2**
     - Berkas: `tests/property/test_p01_valid_inputs.py`
 
-  - [ ]* 3.12 Tulis property test untuk satu pelanggaran field spec
+  - [x]* 3.12 Tulis property test untuk satu pelanggaran field spec
     - **Property 2: Satu pelanggaran field spec menghasilkan tepat satu error di path-nya**
     - **Validates: Requirements 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.12, 2.13, 2.14, 2.15, 2.19, 2.20, 7.8, 20.1**
     - Berkas: `tests/property/test_p02_spec_mutation.py`
 
-  - [ ]* 3.13 Tulis property test untuk pelanggaran independen
+  - [x]* 3.13 Tulis property test untuk pelanggaran independen
     - **Property 4: Pelanggaran independen dilaporkan bersama**
     - **Validates: Requirements 5.2, 5.3**
     - Berkas: `tests/property/test_p04_independent_violations.py`
 
-  - [ ]* 3.14 Tulis property test untuk bentuk Issue
+  - [x]* 3.14 Tulis property test untuk bentuk Issue
     - **Property 5: Setiap Issue berbentuk sah**
     - **Validates: Requirements 5.1, 5.5**
     - Berkas: `tests/property/test_p05_issue_shape.py`
 
-  - [ ]* 3.15 Tulis property test untuk konsistensi model dan Skema_Spec
+  - [x]* 3.15 Tulis property test untuk konsistensi model dan Skema_Spec
     - **Property 6: Model dan Skema_Spec konsisten**
     - **Validates: Requirements 7.4, 7.5**
     - Berkas: `tests/property/test_p06_model_schema.py`
 
-  - [ ]* 3.16 Tulis property test untuk isi overrides
+  - [x]* 3.16 Tulis property test untuk isi overrides
     - **Property 7: Isi overrides bebas kecuali key terlarang**
     - **Validates: Requirements 2.16, 3.10, 3.11, 3.12, 7.9**
     - Berkas: `tests/property/test_p07_overrides.py`
 
-  - [ ]* 3.17 Tulis property test untuk perbandingan quantity
+  - [x]* 3.17 Tulis property test untuk perbandingan quantity
     - **Property 9: Perbandingan quantity berdasarkan besaran**
     - **Validates: Requirements 3.2, 3.3, 3.4**
     - Berkas: `tests/property/test_p09_quantity.py`
 
-  - [ ]* 3.18 Tulis property test untuk nama secret ganda dan bentrok
+  - [x]* 3.18 Tulis property test untuk nama secret ganda dan bentrok
     - **Property 10: Nama secret ganda dan bentrok dengan env**
     - **Validates: Requirements 3.5, 3.6**
     - Berkas: `tests/property/test_p10_secret_names.py`
 
-  - [ ]* 3.19 Tulis property test untuk host ingress dan akhiran domain
+  - [x]* 3.19 Tulis property test untuk host ingress dan akhiran domain
     - **Property 11: Host ingress dan akhiran domain**
     - **Validates: Requirements 3.7, 3.8, 3.9**
     - Berkas: `tests/property/test_p11_ingress_host.py`
 
-  - [ ]* 3.20 Tulis property test untuk peringatan tag
+  - [x]* 3.20 Tulis property test untuk peringatan tag
     - **Property 12: Peringatan tag `latest`**
     - **Validates: Requirements 4.1, 4.2, 4.3**
     - Berkas: `tests/property/test_p12_latest_warning.py`
 
-  - [ ]* 3.21 Tulis property test untuk round-trip ServiceSpec
+  - [x]* 3.21 Tulis property test untuk round-trip ServiceSpec
     - **Property 14: Round-trip ServiceSpec**
     - **Validates: Requirements 2.17**
     - Berkas: `tests/property/test_p14_roundtrip.py`
 
-  - [ ]* 3.22 Tulis property test untuk Environment yang tidak ada
+  - [x]* 3.22 Tulis property test untuk Environment yang tidak ada
     - **Property 15: Environment yang tidak ada**
     - **Validates: Requirements 6.3**
     - Berkas: `tests/property/test_p15_missing_environment.py`
 
-  - [ ] 3.23 Checkpoint Skema_Spec dan Validator_Spec
+  - [-] 3.23 Checkpoint Skema_Spec dan Validator_Spec
     - Jalankan `make lint` dan `make test`; keduanya harus keluar 0, termasuk selisih Skema_Spec dan cakupan 80%. Commit berkas kelompok ini, termasuk `schemas/service-v1.json`. Tanyakan kepada pengguna bila ada pertanyaan.
 
 - [ ] 4. Resolve, Renderer, dan deep merge

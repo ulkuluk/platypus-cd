@@ -72,7 +72,13 @@ def parse_quantity(s: str) -> Decimal:
         raise ValueError("quantity must be an unsigned Kubernetes quantity")
     number, suffix = match.group(1), match.group(3) or ""
     try:
-        if suffix[:1] in ("e", "E") and suffix not in _DECIMAL:
+        # "E" is exa and "Ei" is exbi; any other suffix starting with e/E is
+        # an exponent.
+        if (
+            suffix[:1] in ("e", "E")
+            and suffix not in _DECIMAL
+            and suffix not in _BINARY
+        ):
             return _EXACT.create_decimal(number + suffix)
         value = _EXACT.create_decimal(number)
         if suffix in _BINARY:

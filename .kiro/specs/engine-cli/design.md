@@ -286,7 +286,7 @@ Pola ditulis dengan `^...$`. Pustaka jsonschema di Python memakai `re.search`, s
 
 ### Core: Skema_Spec
 
-- `schema.spec_json_schema()` memanggil `ServiceSpec.model_json_schema(by_alias=True)` dengan generator kustom kecil yang menambahkan `$schema` draft 2020-12 dan `$id`, serta tidak menulis `default: null` untuk field dengan default dinamis (`replicas.max`, `resources.*`, `ingress.host`) (K-12, K-28).
+- `schema.spec_json_schema()` memanggil `ServiceSpec.model_json_schema(by_alias=True)` dengan generator kustom kecil yang menambahkan `$schema` draft 2020-12 dan `$id` (konstanta `urn:platypus-cd:schema:service:v1`, berupa URN sehingga tidak perlu di-host dan tidak berubah setelah dipublikasikan), serta tidak menulis `default: null` untuk field dengan default dinamis (`replicas.max`, `resources.*`, `ingress.host`) (K-12, K-28).
 - `schema.spec_json_schema_bytes()` menghasilkan `json.dumps(schema, indent=2, sort_keys=True, ensure_ascii=False) + "\n"` dalam UTF-8. Hasilnya tidak bergantung pada OS, zona waktu, atau locale (Requirement 7.7).
 - Validator_Spec memakai skema di memori, bukan membaca `schemas/service-v1.json`. Test memastikan berkas yang di-commit identik byte demi byte dengan `spec_json_schema_bytes()`, sehingga validasi di memori sama dengan validasi terhadap berkas (Requirement 7.2, 7.3, K-24).
 - Bila generator Pydantic tidak menghasilkan kata kunci yang dibutuhkan (misalnya `propertyNames` untuk key `env`), kata kunci itu ditambahkan lewat `json_schema_extra` di model. Property konsistensi model dan skema menjaga keduanya tetap sejalan.
@@ -703,7 +703,7 @@ Generator Hypothesis yang dipakai di bagian ini dijelaskan di Testing Strategy: 
 
 ### Property 5: Setiap Issue berbentuk sah
 
-*For any* data spec dan profile mentah, termasuk data acak yang bukan spec, setiap Issue dari `check` dan `evaluate` memiliki `level` tepat `error` atau `warning`, pesan tidak kosong, dan path berawalan `spec.`, `profile.`, atau `adapter.`.
+*For any* data spec dan profile mentah, termasuk data acak yang bukan spec, setiap Issue dari `check` dan `evaluate` memiliki `level` tepat `error` atau `warning`, pesan tidak kosong, dan path berawalan `spec.`, `profile.`, atau `adapter.`. Path juga boleh tepat `spec` atau `profile` bila akar spec atau Profile bukan mapping.
 
 **Validates: Requirements 5.1, 5.5**
 

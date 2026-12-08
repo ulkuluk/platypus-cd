@@ -6,3 +6,4 @@ __pycache__/
 .coverage
 htmlcov/
 *.egg-info/
+.kiro/specs/*/tasks.meta.json

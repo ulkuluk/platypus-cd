@@ -1,0 +1,253 @@
+{
+  "$defs": {
+    "Ci": {
+      "additionalProperties": false,
+      "properties": {
+        "deployBranch": {
+          "default": "main",
+          "pattern": "^([A-Za-z0-9_]|\\.[A-Za-z0-9_/-])(\\.?[A-Za-z0-9_/-])*\\.?$",
+          "title": "Deploybranch",
+          "type": "string"
+        },
+        "dockerfile": {
+          "default": "Dockerfile",
+          "pattern": "^(\\.|\\.\\.[A-Za-z0-9._-]+|\\.?[A-Za-z0-9_-][A-Za-z0-9._-]*)(/(\\.|\\.\\.[A-Za-z0-9._-]+|\\.?[A-Za-z0-9_-][A-Za-z0-9._-]*))*$",
+          "title": "Dockerfile",
+          "type": "string"
+        },
+        "test": {
+          "$ref": "#/$defs/CiTest"
+        }
+      },
+      "title": "Ci",
+      "type": "object"
+    },
+    "CiTest": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "default": "",
+          "pattern": "^([^\\s\\x00-\\x1f\\x7f-\\x9f\\u2028\\u2029\\uFEFF]([^\\x00-\\x1f\\x7f-\\x9f\\u2028\\u2029]*[^\\s\\x00-\\x1f\\x7f-\\x9f\\u2028\\u2029\\uFEFF])?)?$",
+          "title": "Command",
+          "type": "string"
+        }
+      },
+      "title": "CiTest",
+      "type": "object"
+    },
+    "Image": {
+      "additionalProperties": false,
+      "properties": {
+        "repository": {
+          "pattern": "^(([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)+(:[0-9]+)?|[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*:[0-9]+|localhost)/)?[a-z0-9]+((\\.|_|__|-+)[a-z0-9]+)*(/[a-z0-9]+((\\.|_|__|-+)[a-z0-9]+)*)*$",
+          "title": "Repository",
+          "type": "string"
+        },
+        "tag": {
+          "default": "latest",
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$",
+          "title": "Tag",
+          "type": "string"
+        }
+      },
+      "required": [
+        "repository"
+      ],
+      "title": "Image",
+      "type": "object"
+    },
+    "Ingress": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "default": false,
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "host": {
+          "maxLength": 253,
+          "pattern": "^([a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?\\.)*[a-z]([-a-z0-9]{0,61}[a-z0-9])?$",
+          "title": "Host",
+          "type": "string"
+        },
+        "path": {
+          "default": "/",
+          "pattern": "^/[^\\s\\x1c-\\x1f\\uFEFF]*$",
+          "title": "Path",
+          "type": "string"
+        },
+        "tls": {
+          "default": true,
+          "title": "Tls",
+          "type": "boolean"
+        }
+      },
+      "title": "Ingress",
+      "type": "object"
+    },
+    "Overrides": {
+      "additionalProperties": false,
+      "properties": {
+        "argocd": {
+          "additionalProperties": true,
+          "title": "Argocd",
+          "type": "object"
+        },
+        "helm": {
+          "additionalProperties": true,
+          "title": "Helm",
+          "type": "object"
+        }
+      },
+      "title": "Overrides",
+      "type": "object"
+    },
+    "Probes": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "default": "/healthz",
+          "pattern": "^/[^\\s\\x1c-\\x1f\\uFEFF]*$",
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "title": "Probes",
+      "type": "object"
+    },
+    "Replicas": {
+      "additionalProperties": false,
+      "properties": {
+        "cpuTarget": {
+          "default": 80,
+          "maximum": 95,
+          "minimum": 10,
+          "title": "Cputarget",
+          "type": "integer"
+        },
+        "max": {
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Max",
+          "type": "integer"
+        },
+        "min": {
+          "default": 1,
+          "maximum": 2147483647,
+          "minimum": 1,
+          "title": "Min",
+          "type": "integer"
+        }
+      },
+      "title": "Replicas",
+      "type": "object"
+    },
+    "ResourceValues": {
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {
+          "pattern": "^([0-9]+(\\.[0-9]*)?|\\.[0-9]+)(Ki|Mi|Gi|Ti|Pi|Ei|n|u|m|k|M|G|T|P|E|[eE][+-]?[0-9]+)?$",
+          "title": "Cpu",
+          "type": "string"
+        },
+        "memory": {
+          "pattern": "^([0-9]+(\\.[0-9]*)?|\\.[0-9]+)(Ki|Mi|Gi|Ti|Pi|Ei|n|u|m|k|M|G|T|P|E|[eE][+-]?[0-9]+)?$",
+          "title": "Memory",
+          "type": "string"
+        }
+      },
+      "title": "ResourceValues",
+      "type": "object"
+    },
+    "Resources": {
+      "additionalProperties": false,
+      "properties": {
+        "limits": {
+          "$ref": "#/$defs/ResourceValues"
+        },
+        "requests": {
+          "$ref": "#/$defs/ResourceValues"
+        }
+      },
+      "title": "Resources",
+      "type": "object"
+    }
+  },
+  "$id": "urn:platypus-cd:schema:service:v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "ci": {
+      "$ref": "#/$defs/Ci"
+    },
+    "description": {
+      "default": "",
+      "maxLength": 200,
+      "title": "Description",
+      "type": "string"
+    },
+    "env": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "maxProperties": 50,
+      "propertyNames": {
+        "pattern": "^[A-Z_][A-Z0-9_]*$"
+      },
+      "title": "Env",
+      "type": "object"
+    },
+    "image": {
+      "$ref": "#/$defs/Image"
+    },
+    "ingress": {
+      "$ref": "#/$defs/Ingress"
+    },
+    "name": {
+      "maxLength": 40,
+      "minLength": 1,
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$",
+      "title": "Name",
+      "type": "string"
+    },
+    "overrides": {
+      "$ref": "#/$defs/Overrides"
+    },
+    "port": {
+      "maximum": 65535,
+      "minimum": 1,
+      "title": "Port",
+      "type": "integer"
+    },
+    "probes": {
+      "$ref": "#/$defs/Probes"
+    },
+    "replicas": {
+      "$ref": "#/$defs/Replicas"
+    },
+    "resources": {
+      "$ref": "#/$defs/Resources"
+    },
+    "secrets": {
+      "items": {
+        "pattern": "^[A-Z_][A-Z0-9_]*$",
+        "type": "string"
+      },
+      "title": "Secrets",
+      "type": "array"
+    },
+    "version": {
+      "const": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "name",
+    "image",
+    "port"
+  ],
+  "title": "ServiceSpec",
+  "type": "object"
+}
