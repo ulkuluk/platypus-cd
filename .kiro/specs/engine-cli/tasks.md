@@ -275,7 +275,7 @@ Aturan kerja untuk semua tugas:
   - [x] 3.23 Checkpoint Skema_Spec dan Validator_Spec
     - Jalankan `make lint` dan `make test`; keduanya harus keluar 0, termasuk selisih Skema_Spec dan cakupan 80%. Commit berkas kelompok ini, termasuk `schemas/service-v1.json`. Tanyakan kepada pengguna bila ada pertanyaan.
 
-- [ ] 4. Resolve, Renderer, dan deep merge
+- [x] 4. Resolve, Renderer, dan deep merge
   - [x] 4.1 Lengkapi `core/resolve.py`
     - Tujuan: fungsi murni bersama untuk ketiga Adapter.
     - Isi: `image_address(repository, registry_host)` (segmen pertama host bila memuat `.` atau `:` atau sama dengan `localhost`), `effective_resources(spec, profile)` per field, `values_path`, `app_path`, `value_file_ref(values_path, chart_path)` sebagai fungsi murni per segmen tanpa `os` dan tanpa `posixpath.relpath` (pecah dengan `split("/")`, hitung prefiks sama, `..` sebanyak sisa segmen chart, hasil kosong menjadi `.`), dan `gitops_repo_url(profile)`.
@@ -304,7 +304,7 @@ Aturan kerja untuk semua tugas:
     - Test yang harus lolos: unit test variabel tidak ada dan operasi yang ditolak sandbox menjadi `TemplateRenderError`; tipe `float`, `list`, dan `None` di `{{ }}` ditolak; nilai `{{ 7*7 }}` di context tetap literal; header memakai `adapter` dan `version` dari objek `Template`; overrides digabung di `()` dan `("spec",)`; baris kosong antar job dipertahankan.
     - _Requirements: 9.1, 9.2, 9.5, 9.6, 9.7, 9.8, 9.11_
 
-  - [-] 4.5 Checkpoint resolve, Renderer, dan deep merge
+  - [x] 4.5 Checkpoint resolve, Renderer, dan deep merge
     - Jalankan `make lint` dan `make test`; keduanya harus keluar 0. Commit berkas kelompok ini. Tanyakan kepada pengguna bila ada pertanyaan.
 
 - [ ] 5. Tiga Adapter (gitlab-ci, helm, argocd)
