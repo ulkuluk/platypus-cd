@@ -21,8 +21,25 @@ braces.
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING
 
-__all__ = ["KNOWN_PLACEHOLDERS", "substitute", "unknown_placeholders"]
+from platypus_cd.core.spec import Resources, ResourceValues
+
+if TYPE_CHECKING:
+    from platypus_cd.core.profile import Environment, Profile
+    from platypus_cd.core.spec import ServiceSpec
+
+__all__ = [
+    "KNOWN_PLACEHOLDERS",
+    "app_path",
+    "effective_resources",
+    "gitops_repo_url",
+    "image_address",
+    "substitute",
+    "unknown_placeholders",
+    "value_file_ref",
+    "values_path",
+]
 
 #: The only placeholders allowed in profile patterns.
 KNOWN_PLACEHOLDERS = ("{service}", "{env}")
@@ -54,3 +71,77 @@ def unknown_placeholders(pattern: str) -> tuple[str, ...]:
         raise TypeError("pattern must be str")
     found = (m.group(0) for m in _MARKER_RE.finditer(pattern))
     return tuple(dict.fromkeys(t for t in found if t not in KNOWN_PLACEHOLDERS))
+
+
+def image_address(repository: str, registry_host: str) -> str:
+    """Return the full image address without tag (Requirement 6.9, 6.10).
+
+    The first segment of ``repository`` (before the first ``/``) is a
+    registry host when it contains ``.`` or ``:`` or equals ``localhost``;
+    then ``repository`` is used as it is. Otherwise, including a repository
+    without ``/``, the result is ``registry_host/repository``.
+    """
+    first, sep, _ = repository.partition("/")
+    if sep and ("." in first or ":" in first or first == "localhost"):
+        return repository
+    return f"{registry_host}/{repository}"
+
+
+def effective_resources(spec: ServiceSpec, profile: Profile) -> Resources:
+    """Return ``spec.resources`` with every unset field taken from the Profile.
+
+    Defaults apply per field: an unset ``cpu`` or ``memory`` in ``requests``
+    or ``limits`` gets the same field from ``Profile.defaults.resources``,
+    and set fields keep the spec value (Requirement 6.7, 6.8). ``spec`` is
+    not changed.
+    """
+    defaults = profile.defaults.resources
+
+    def merge(section: str) -> ResourceValues:
+        own = getattr(spec.resources, section)
+        fallback = getattr(defaults, section)
+        return ResourceValues(
+            cpu=own.cpu if own.cpu is not None else fallback.cpu,
+            memory=own.memory if own.memory is not None else fallback.memory,
+        )
+
+    return Resources(requests=merge("requests"), limits=merge("limits"))
+
+
+def values_path(spec: ServiceSpec, profile: Profile, env: Environment) -> str:
+    """Return the Helm values artefact path in the GitOps repo.
+
+    Used by both the Helm adapter and the GitLab CI ``update-gitops`` job,
+    so both always point to the same file (Requirement 10.2, 12.10).
+    """
+    return substitute(profile.gitops.values_path, spec.name, env.name)
+
+
+def app_path(spec: ServiceSpec, profile: Profile, env: Environment) -> str:
+    """Return the Argo ``Application`` artefact path (Requirement 11.1)."""
+    return substitute(profile.gitops.app_path, spec.name, env.name)
+
+
+def value_file_ref(values_path: str, chart_path: str) -> str:
+    """Return the path from the ``chart_path`` folder to ``values_path``.
+
+    Computed per segment without normalising (Requirement 11.7): split both
+    on ``/``, count the shared leading segments ``k``, then emit ``..`` once
+    per remaining chart segment followed by the remaining values segments.
+    An empty result is ``.``. Inputs are relative paths without empty,
+    ``.`` or ``..`` segments; Profile validation guarantees that (K-31).
+    """
+    chart = chart_path.split("/")
+    values = values_path.split("/")
+    k = 0
+    for a, b in zip(chart, values, strict=False):
+        if a != b:
+            break
+        k += 1
+    parts = [".."] * (len(chart) - k) + values[k:]
+    return "/".join(parts) if parts else "."
+
+
+def gitops_repo_url(profile: Profile) -> str:
+    """Return ``<git.host_url>/<gitops.repo>.git`` (Requirement 11.5, 12.12)."""
+    return f"{profile.git.host_url}/{profile.gitops.repo}.git"

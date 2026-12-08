@@ -137,7 +137,7 @@ Aturan kerja untuk semua tugas:
   - [x] 2.7 Checkpoint Issue, Artifact, dan model
     - Jalankan `make lint` dan `make test`; keduanya harus keluar 0. Commit berkas kelompok ini. Tanyakan kepada pengguna bila ada pertanyaan.
 
-- [ ] 3. Skema_Spec dan Validator_Spec
+- [x] 3. Skema_Spec dan Validator_Spec
   - [x] 3.1 Implementasikan katalog pesan `core/messages.py`
     - Tujuan: pesan Issue berbahasa Inggris disusun dari kode aturan dan parameter, tanpa menyalin nilai input (K-18).
     - Isi: satu entri per kode aturan (tipe, wajib, tidak dikenal, enum, pola, panjang, rentang, jumlah entri, aturan lintas-field, Environment tidak ada, peringatan `latest`, key overrides terlarang, Adapter gagal, versi kontrak tidak didukung, path Artefak ganda, Template gagal) dan fungsi pembentuk pesan.
@@ -272,39 +272,39 @@ Aturan kerja untuk semua tugas:
     - **Validates: Requirements 6.3**
     - Berkas: `tests/property/test_p15_missing_environment.py`
 
-  - [-] 3.23 Checkpoint Skema_Spec dan Validator_Spec
+  - [x] 3.23 Checkpoint Skema_Spec dan Validator_Spec
     - Jalankan `make lint` dan `make test`; keduanya harus keluar 0, termasuk selisih Skema_Spec dan cakupan 80%. Commit berkas kelompok ini, termasuk `schemas/service-v1.json`. Tanyakan kepada pengguna bila ada pertanyaan.
 
 - [ ] 4. Resolve, Renderer, dan deep merge
-  - [ ] 4.1 Lengkapi `core/resolve.py`
+  - [x] 4.1 Lengkapi `core/resolve.py`
     - Tujuan: fungsi murni bersama untuk ketiga Adapter.
     - Isi: `image_address(repository, registry_host)` (segmen pertama host bila memuat `.` atau `:` atau sama dengan `localhost`), `effective_resources(spec, profile)` per field, `values_path`, `app_path`, `value_file_ref(values_path, chart_path)` sebagai fungsi murni per segmen tanpa `os` dan tanpa `posixpath.relpath` (pecah dengan `split("/")`, hitung prefiks sama, `..` sebanyak sisa segmen chart, hasil kosong menjadi `.`), dan `gitops_repo_url(profile)`.
     - Berkas: `src/platypus_cd/core/resolve.py`, `tests/unit/core/test_resolve.py`.
     - Test yang harus lolos: unit test empat baris tabel `value_file_ref` di design dibandingkan juga dengan `posixpath.relpath` sebagai oracle; `team/payment-api` menjadi `registry.example.com/team/payment-api`; `registry:5000/app` dan `localhost/app` dipakai apa adanya; default resources per field; `gitops_repo_url` contoh 4.9 menjadi `https://git.example.com/group/infra.git`.
     - _Requirements: 6.6, 6.7, 6.8, 6.9, 6.10, 10.2, 11.1, 11.5, 11.7, 12.10, 12.12_
 
-  - [ ] 4.2 Implementasikan `core/yamlio.py`
+  - [x] 4.2 Implementasikan `core/yamlio.py`
     - Tujuan: gaya skalar YAML dipilih sehingga nilai tetap string di YAML 1.2 dan YAML 1.1.
     - Isi: `scalar_style(s)` dengan aturan plain, single-quoted, atau double-quoted dari design, berdasarkan load ulang `k: <s>` dan `- <s>` dengan aturan YAML 1.2 dan YAML 1.1; fungsi pembentuk objek ruamel.yaml dengan `indent(mapping=2, sequence=4, offset=2)`, `width` besar, `allow_unicode=True`, tanpa `---`.
     - Berkas: `src/platypus_cd/core/yamlio.py`, `tests/unit/core/test_yamlio.py`.
     - Test yang harus lolos: unit test `yes`, `on`, `08`, `0x1F`, `1e3`, `null`, `~`, `2024-01-01`, `a: b`, `a #b`, `- x`, kutip, baris baru, tab, string kosong, dan Unicode tetap string yang sama setelah load YAML 1.2 dan YAML 1.1; `git clone ...` dan `git diff --quiet || git commit -am '...'` bergaya plain.
     - _Requirements: 9.9, 9.5_
 
-  - [ ] 4.3 Implementasikan `core/merge.py`
+  - [x] 4.3 Implementasikan `core/merge.py`
     - Tujuan: deep merge overrides yang mudah diprediksi (K-2, K-30).
     - Isi: `deep_merge(base, override)`: map digabung rekursif, nilai lain termasuk list dan `null` menggantikan nilai dasar, key baru ditambahkan di akhir map pada levelnya dalam urutan override.
     - Berkas: `src/platypus_cd/core/merge.py`, `tests/unit/core/test_merge.py`.
     - Test yang harus lolos: unit test map bersarang, list menggantikan, `null` menggantikan, urutan key baru, input tidak dimutasi.
     - _Requirements: 10.16, 11.11_
 
-  - [ ] 4.4 Implementasikan Renderer `core/render.py`
+  - [x] 4.4 Implementasikan Renderer `core/render.py`
     - Tujuan: Template ber-versi menjadi teks Artefak yang deterministik dan aman dari injeksi.
     - Isi: `Template` (`adapter`, `version`, `source`, `constants`), `TemplateRenderError`, dan `render_yaml(template, context, overrides, merge_at)` dengan `ImmutableSandboxedEnvironment`, `StrictUndefined`, `autoescape=False`, `trim_blocks`, `lstrip_blocks`, `finalize=yaml_scalar` (hanya `str`, `int`, `bool`), load ruamel.yaml round-trip, `deep_merge` di `merge_at` dengan string override yang tidak aman sebagai plain dibungkus kutip, dump, lalu header `# Dihasilkan oleh template <adapter>@<version>. Ubah lewat spec, bukan manual.` Hasil diakhiri tepat satu `\n` dan hanya memakai LF.
     - Berkas: `src/platypus_cd/core/render.py`, `tests/unit/core/test_render.py`.
     - Test yang harus lolos: unit test variabel tidak ada dan operasi yang ditolak sandbox menjadi `TemplateRenderError`; tipe `float`, `list`, dan `None` di `{{ }}` ditolak; nilai `{{ 7*7 }}` di context tetap literal; header memakai `adapter` dan `version` dari objek `Template`; overrides digabung di `()` dan `("spec",)`; baris kosong antar job dipertahankan.
     - _Requirements: 9.1, 9.2, 9.5, 9.6, 9.7, 9.8, 9.11_
 
-  - [ ] 4.5 Checkpoint resolve, Renderer, dan deep merge
+  - [-] 4.5 Checkpoint resolve, Renderer, dan deep merge
     - Jalankan `make lint` dan `make test`; keduanya harus keluar 0. Commit berkas kelompok ini. Tanyakan kepada pengguna bila ada pertanyaan.
 
 - [ ] 5. Tiga Adapter (gitlab-ci, helm, argocd)
